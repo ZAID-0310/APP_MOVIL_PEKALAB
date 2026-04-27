@@ -13,8 +13,8 @@ public class HorarioAdapter extends RecyclerView.Adapter<HorarioAdapter.ViewHold
 
     private List<HorarioResponse> horarios;
     private OnItemClickListener listener;
+    private boolean esHistorial = false; // Variable para controlar el modo de vista
 
-    // Interfaz para manejar el clic desde el MainActivity
     public interface OnItemClickListener {
         void onItemClick(HorarioResponse horario);
     }
@@ -22,6 +22,13 @@ public class HorarioAdapter extends RecyclerView.Adapter<HorarioAdapter.ViewHold
     public HorarioAdapter(List<HorarioResponse> horarios, OnItemClickListener listener) {
         this.horarios = horarios;
         this.listener = listener;
+    }
+
+    // MÉTODO NUEVO: Para actualizar la lista y el modo (Historial o Próximos)
+    public void setHorarios(List<HorarioResponse> nuevosHorarios, boolean esHistorial) {
+        this.horarios = nuevosHorarios;
+        this.esHistorial = esHistorial;
+        notifyDataSetChanged();
     }
 
     @NonNull
@@ -40,13 +47,21 @@ public class HorarioAdapter extends RecyclerView.Adapter<HorarioAdapter.ViewHold
         holder.txtFecha.setText("📅 " + horario.getFecha());
         holder.txtHora.setText("⏰ " + horario.getHoraInicio() + " - " + horario.getHoraFin());
 
-        // Evento de clic
-        holder.itemView.setOnClickListener(v -> listener.onItemClick(horario));
+        // LÓGICA DE CONTROL SEGÚN LA SECCIÓN
+        if (esHistorial) {
+            // En el historial, bajamos la opacidad para indicar que es pasado
+            holder.itemView.setAlpha(0.6f);
+            // Opcional: Podrías ocultar un icono de "play" o mostrar un check de "completado"
+            holder.itemView.setOnClickListener(null); // Desactivar clics en historial si no quieres que entren
+        } else {
+            holder.itemView.setAlpha(1.0f);
+            holder.itemView.setOnClickListener(v -> listener.onItemClick(horario));
+        }
     }
 
     @Override
     public int getItemCount() {
-        return horarios.size();
+        return horarios != null ? horarios.size() : 0;
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
